@@ -3,258 +3,140 @@
 A simple, college-level academic project built with:
 - **Frontend:** React.js
 - **Backend:** Node.js + Express.js
-- **Database:** MongoDB (local or Atlas)
+- **Database:** MongoDB
 - **AI:** LLaMA model via Groq API
 
-This project supports 2 roles:
-- **Student**: register/login, ask chatbot, apply for admission, track status.
-- **Admin**: login, manage courses, view applications, approve/reject admissions.
-
 ---
 
-## 1) Project Folder Structure
+## Fastest Way (One Click on Friend's Laptop) - Docker
 
-```text
-admission-bot-using-ai/
-  backend/
-    config/
-    controllers/
-    middleware/
-    models/
-    routes/
-    services/
-    uploads/
-    server.js
-  frontend/
-    public/
-    src/
-  README.md
-```
+If your friend has **Docker Desktop** installed, they can run everything in one go.
 
----
+### 1) Install Docker Desktop
+- Windows/Mac: Install Docker Desktop and start it.
+- Linux: Install Docker Engine + Docker Compose plugin.
 
-## 2) Features Implemented
-
-- JWT authentication (student/admin)
-- Role-based APIs
-- Course CRUD (admin)
-- Student admission applications + status tracking
-- Local document upload (multer)
-- Hybrid chatbot logic:
-  - factual queries from MongoDB course data
-  - conversational queries from Groq LLaMA
-  - rule-based admission flow in chat
-
----
-
-## 3) Prerequisites (Install on a New Device)
-
-Install these first:
-
-1. **Git**
-2. **Node.js 18+ and npm**
-3. **MongoDB**
-   - Option A: Local MongoDB server
-   - Option B: MongoDB Atlas URI
-4. **Groq API Key** (from Groq Console)
-
-Check installation:
-
-```bash
-node -v
-npm -v
-git --version
-```
-
----
-
-## 4) Clone and Open Project
-
+### 2) Get project code
 ```bash
 git clone <your-repo-url>
 cd admission-bot-using-ai
 ```
 
----
-
-## 5) Backend Setup (From Scratch)
-
-### Step 1: Create backend env file
-
-Copy the template:
-
+### 3) First time only: create env file
 ```bash
 cp backend/.env.example backend/.env
 ```
+Now open `backend/.env` and set:
+- `GROQ_API_KEY` (required)
+- `JWT_SECRET` (recommended strong value)
 
-Now edit `backend/.env` and set real values:
+> `MONGO_URI` in `.env` can stay as-is for normal local run, but Docker compose automatically uses internal mongo service.
 
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/admission_bot
-JWT_SECRET=your_strong_secret
-GROQ_API_KEY=your_real_groq_api_key
-ADMIN_EMAIL=admin@college.edu
-ADMIN_PASSWORD=Admin@123
-```
+### 4) One-click run
+- **Windows:** double-click `run-docker.bat`
+- **Mac/Linux:** run `./run-docker.sh`
 
-> If using MongoDB Atlas, replace `MONGO_URI` with Atlas connection string.
-
-### Step 2: Install backend dependencies
-
+(Equivalent command)
 ```bash
-cd backend
-npm install
+docker compose up --build -d
 ```
 
-### Step 3: Start backend
+### 5) Open app
+- Frontend: `http://localhost`
+- Backend health: `http://localhost:5000/api/health`
 
-Use either:
-
+### 6) Stop app
 ```bash
-npm start
+docker compose down
 ```
 
-or (for auto-reload, if nodemon is available):
-
+### 7) Reset complete data (optional)
 ```bash
-npm run dev
+docker compose down -v
 ```
-
-Backend should run at:
-- `http://localhost:5000`
-- Health check: `http://localhost:5000/api/health`
 
 ---
 
-## 6) Frontend Setup (From Scratch)
+## Docker Services Included
 
-Open a **new terminal** from project root:
+`docker-compose.yml` runs 3 containers:
+1. `mongo` (MongoDB database)
+2. `backend` (Express API on port 5000)
+3. `frontend` (Nginx + React build on port 80)
 
+The frontend proxies:
+- `/api/*` -> backend
+- `/uploads/*` -> backend uploads
+
+So the app works from a single URL (`http://localhost`).
+
+---
+
+## Manual Run (Without Docker)
+
+### Backend
+```bash
+cp backend/.env.example backend/.env
+cd backend
+npm install
+npm start
+```
+
+### Frontend
 ```bash
 cd frontend
 npm install
 npm start
 ```
 
-Frontend should run at:
-- `http://localhost:3000`
+Frontend: `http://localhost:3000`  
+Backend: `http://localhost:5000`
 
 ---
 
-## 7) Run on Another Device in Same Wi-Fi/LAN
+## LAN / Other Device Access (Mobile or Friend in Same Wi-Fi)
 
-If backend + frontend are running on one laptop (host machine) and you want to open app on mobile/another laptop:
-
-### A) Find host machine local IP
-
-- Windows: `ipconfig`
-- macOS/Linux: `ifconfig` or `ip a`
-
-Example IP: `192.168.1.10`
-
-### B) Make frontend call host backend
-
-Edit file: `frontend/src/services/api.js`
-
-Change:
-
-```js
-const API_BASE = "http://localhost:5000/api";
-```
-
-to:
-
-```js
-const API_BASE = "http://192.168.1.10:5000/api";
-```
-
-(Use your actual host IP)
-
-### C) Allow frontend to bind all interfaces
-
-Run frontend with:
-
-- macOS/Linux:
-  ```bash
-  HOST=0.0.0.0 npm start
-  ```
-- Windows (PowerShell):
-  ```powershell
-  $env:HOST="0.0.0.0"; npm start
-  ```
-
-### D) Open in other device browser
-
+### Docker mode (recommended)
+On host laptop, find local IP (example `192.168.1.10`), then open on other device:
 ```text
-http://192.168.1.10:3000
+http://192.168.1.10
 ```
 
-Also ensure firewall allows ports **3000** and **5000**.
+### Manual mode
+If not using Docker, update `frontend/src/services/api.js` API base URL to host IP and run frontend with host binding.
 
 ---
 
-## 8) Default Admin Login
+## Default Admin Login
+Admin is auto-created from `backend/.env`:
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
 
-Admin user is auto-created from `.env` values when backend starts first time:
-
-- Email: value of `ADMIN_EMAIL`
-- Password: value of `ADMIN_PASSWORD`
-
-Default template values:
+Template default:
 - `admin@college.edu`
 - `Admin@123`
 
 ---
 
-## 9) Main API Endpoints
-
-### Auth
+## Main APIs
 - `POST /api/auth/register`
 - `POST /api/auth/login`
-
-### Courses
 - `GET /api/courses`
 - `POST /api/courses` (admin)
 - `PUT /api/courses/:id` (admin)
 - `DELETE /api/courses/:id` (admin)
-
-### Chatbot
 - `POST /api/chat/message` (student)
 - `GET /api/chat/history` (student)
-
-### Admissions
-- `POST /api/admissions` (student + documents)
+- `POST /api/admissions` (student)
 - `GET /api/admissions/my` (student)
 - `GET /api/admissions` (admin)
 - `PATCH /api/admissions/:id/status` (admin)
 
 ---
 
-## 10) Troubleshooting
+## Troubleshooting
+1. Docker not starting -> open Docker Desktop first.
+2. Groq API errors -> check `GROQ_API_KEY` in `backend/.env`.
+3. Port busy -> free ports 80/5000/27017 or change compose mappings.
+4. Frontend blank after start -> check `docker compose logs frontend`.
 
-1. **MongoDB connection failed**
-   - Check if MongoDB service is running
-   - Verify `MONGO_URI`
-
-2. **Groq API error**
-   - Check valid `GROQ_API_KEY`
-   - Ensure internet is available
-
-3. **Frontend cannot call backend**
-   - Verify `API_BASE` in `frontend/src/services/api.js`
-   - Check backend is running on port 5000
-
-4. **Cannot open from another device**
-   - Use host local IP, not localhost
-   - Run frontend with `HOST=0.0.0.0`
-   - Open firewall ports 3000 and 5000
-
----
-
-## 11) Groq System Prompt Location
-
-The chatbot system prompt is defined in:
-- `backend/services/groqService.js`
-
-You can update prompt text there for your viva/demo needs.
