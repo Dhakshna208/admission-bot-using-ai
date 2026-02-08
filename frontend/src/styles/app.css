@@ -1,0 +1,16 @@
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; }
+.navbar { display: flex; justify-content: space-between; padding: 12px 20px; background: #0a4f8f; color: white; }
+.navbar a { color: white; margin-left: 12px; text-decoration: none; }
+.page { padding: 20px; max-width: 900px; margin: auto; }
+.card { background: white; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+.form input { display: block; margin-bottom: 10px; width: 100%; padding: 8px; }
+button { padding: 8px 12px; margin-right: 6px; cursor: pointer; }
+.chat-window { background: white; border-radius: 8px; padding: 12px; min-height: 350px; margin-bottom: 12px; }
+.message { margin: 8px 0; }
+.message.student { text-align: right; }
+.message.bot { text-align: left; }
+.message span { display: inline-block; padding: 8px 10px; border-radius: 8px; background: #e7efff; }
+.message.student span { background: #d1ffd9; }
+.chat-input { display: flex; gap: 8px; }
+.chat-input input { flex: 1; padding: 8px; }
+.link-btn { background: transparent; border: none; color: #0a4f8f; }
